@@ -11,3 +11,6 @@ public/chunk-*.js
 public/viewer-*.js
 public/*.js
 public/*.webp.png
+dist/
+Shahid-Vercel.zip
+Owner-preview.png
