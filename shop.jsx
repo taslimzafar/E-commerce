@@ -9,6 +9,7 @@ function saved(k){let [v,set]=use(JSON.parse(localStorage.getItem(k)||'[]'));ret
 function Shop(){
 let [data,D]=use({products:[],orders:[]}),{products:P,user,orders,phone,address,social}=data,[panel,A]=use(''),[i,I]=use(0),[stop,S]=use(false),[cat,C]=use(-1),[term,T]=use(''),[sort,R]=use(''),[mat,M]=use(''),[p,F]=use(null),[size,Z]=use(''),[bag,B]=saved('bag'),[wish,W]=saved('wish'),[err,E]=use(''),[zoom,J]=use(false),[checkout,H]=use(false)
 const refresh=()=>api('state').then(D),open=x=>{E('');A(x)},go=(c=-1)=>{C(c);M('');T('');open('');document.querySelector('#shop').scrollIntoView()},view=x=>{F(x);Z(x.sizes.split(',')[0]);J(false);open('Quick view')},fav=id=>W(wish.includes(id)?wish.filter(x=>x!==id):[...wish,id]),total=bag.reduce((n,x)=>n+x.qty*x.price,0),next=d=>I((i+d+3)%3),[title,italic,img,target]=slides[i]
+useEffect(()=>{if(P.length&&location.hash==='#owner')document.getElementById('owner').scrollIntoView({behavior:'instant'})},[P.length])
 useEffect(()=>{refresh().catch(e=>E(e.message))},[])
 useEffect(()=>{if(!stop&&!panel&&!matchMedia('(prefers-reduced-motion: reduce)').matches){let t=setTimeout(()=>next(1),9000);return()=>clearTimeout(t)}},[i,stop,panel])
 useEffect(()=>{let d=document.querySelector('dialog');if(panel){d.showModal();d.scrollTop=0}else d.close()},[panel])
@@ -30,10 +31,19 @@ return <>
 <section className="wrap" id="shop"><h2>{cats[cat]||'New Arrivals'}</h2><center>Sample products · Illustrative images and prices</center>
 <div className="flex flex-wrap justify-center gap-2 my-6"><input aria-label="Search products" placeholder="Search the collection" value={term} onChange={e=>T(e.target.value)}/><select aria-label="Category" value={cat} onChange={e=>go(+e.target.value)}><option value={-1}>All categories</option>{cats.map((x,j)=><option key={x} value={j}>{x}</option>)}</select><select aria-label="Material" value={mat} onChange={e=>M(e.target.value)}><option value="">All materials</option>{[...new Set(P.map(x=>x.material))].map(x=><option key={x}>{x}</option>)}</select><select aria-label="Sort" onChange={e=>R(e.target.value)}><option value="">Featured</option><option value="Low">Price ↑</option><option value="High">Price ↓</option></select></div>
 {!results.length&&<center>{err||'No matching pieces'} <button onClick={()=>go()}>Reset filters</button></center>}
-<div className="grid grid-cols-2 md:grid-cols-4 gap-5">{results.map(x=><motion.article initial={{y:14}} whileInView={{y:0}} key={x.id} className="relative"><button className="w-full text-left overflow-hidden" onClick={()=>view(x)}><img loading="lazy" className="w-full" src={x.image} alt=""/><strong>{x.name} {x.studio&&x.color}</strong><br/>{money(x.price)} · {x.model?'View in 3D':'Quick view'}<br/>{x.offer}</button><button aria-label={'Save '+x.name} className="save" onClick={()=>fav(x.id)}><Heart fill={wish.includes(x.id)?'currentColor':'none'}/></button></motion.article>)}</div></section></main>
-<footer><h2>Shahid Collection</h2><p>Owned by Kalamuddin, Shahid Collection brings the family wardrobe together, from everyday shirts and children’s kurtas to wedding sarees and the jewellery to finish a look.</p>
+<div className="grid grid-cols-2 md:grid-cols-4 gap-5">{results.map(x=><motion.article initial={{y:14}} whileInView={{y:0}} key={x.id} className="relative"><button className="w-full text-left overflow-hidden" onClick={()=>view(x)}><img loading="lazy" className="w-full" src={x.image} alt=""/><strong>{x.name} {x.studio&&x.color}</strong><br/>{money(x.price)} · {x.model?'View in 3D':'Quick view'}<br/>{x.offer}</button><button aria-label={'Save '+x.name} className="save" onClick={()=>fav(x.id)}><Heart fill={wish.includes(x.id)?'currentColor':'none'}/></button></motion.article>)}</div></section>
+<section id="owner" className="owner" aria-labelledby="owner-name">
+<figure><img src="/kalamuddin.webp" loading="lazy" width="1122" height="1402" alt="Kalamuddin, owner of Shahid Collection"/></figure>
+<div><div className="label">MEET THE OWNER</div>
+<h2 id="owner-name">Kalamuddin</h2>
+<p>Kalamuddin owns Shahid Collection in Shikarganj, Chakia. From a child’s first festive kurta to a saree for a family wedding, the shop brings clothing for every generation under one roof.</p>
+<p>Looking for a particular colour or size? Send the shop a message before you visit.</p>
+{phone&&<a className="cta" href={'https://wa.me/'+phone+'?text='+encodeURIComponent('Hello Shahid Collection, could you help me find an outfit?')}>Ask on WhatsApp <ArrowRight/></a>}</div>
+</section></main>
+<footer><h2>Shahid Collection</h2>
 <details><summary>Can I place a real order?</summary>This preview accepts practice orders only. No payment or delivery takes place.</details><section className="my-6"><h3 className="text-center">Visit the store</h3>{address?<a href={'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(address)}>{address} · Google Maps ↗</a>:'Store directions will appear once the address is confirmed.'}</section>{contact('Hello Shahid Collection, I have a question.')}{social&&<a href={'https://instagram.com/'+social}>Instagram ↗</a>}<button onClick={()=>open('Account')}>Account & orders</button></footer>
 <dialog className={panel==='Quick view'&&p.model?'wide':''} onCancel={()=>open('')} aria-label={panel}><div className="flex justify-between items-center mb-5"><h3>{panel==='Quick view'&&p.model?'Virtual showroom':panel}</h3><button aria-label="Close" onClick={()=>open('')}><X/></button></div>
+{panel==='Collections'&&<a href="#owner" className="row" onClick={()=>open('')}>Meet the owner</a>}
 {panel==='Collections'&&['New Arrivals',...cats].map((x,j)=><button key={x} className="row" onClick={()=>go(j-1)}>{x}</button>)}
 {panel==='Search'&&<><input autoFocus placeholder="Try silk, ruby or kurta" value={term} onChange={e=>T(e.target.value)}/>{results.length?results.map(row):'No matches'}</>}
 {panel==='Wishlist'&&(wish.length?P.filter(x=>wish.includes(x.id)).map(row):'Save a favourite with the heart icon.')}
@@ -46,5 +56,6 @@ return <>
 {panel==='Edit product'&&<form onSubmit={e=>{e.preventDefault();send('save',p)}}>{Object.keys(p).filter(k=>!['id','studio','model','gallery'].includes(k)).map(k=><label key={k}>{k}{k==='category'?<select value={p[k]} onChange={e=>F({...p,category:+e.target.value})}>{cats.map((c,j)=><option value={j} key={j}>{c}</option>)}</select>:<input value={p[k]} onChange={e=>F({...p,[k]:['price','stock'].includes(k)?+e.target.value:e.target.value})}/>}</label>)}<Upload {...{p,F,E}}/><button className="cta">Save</button></form>}
 <p role="alert">{err}</p></dialog></>}
 createRoot(document.getElementById('root')).render(<Shop/>)
+
 
 
