@@ -1,4 +1,7 @@
 # Shahid Collection
+
+[**View the live Shahid Collection demo**](https://shahidcollection.pages.dev/)
+
 Local preview with React, Tailwind, Motion, Express and SQLite. Use Node 22.14+ with node:sqlite. In this folder run npm ci then npm start and open http://127.0.0.1:4173. Chrome smoke test via node test.cjs creates a test order in the running database. npm test uses isolated memory storage. Screenshots are desktop.png and mobile.png.
 
 For admin access restart with ADMIN_PASSWORD set to a unique random secret (10–128 characters) in the server environment. Sign in as admin. Set WHATSAPP to international digits, ADDRESS to the public address and INSTAGRAM to the account handle. Restart after changes. Keep secrets and shop.db out of Git. Product image fields accept a public filename or HTTPS URL. Separate sizes with commas. Stock is shared across sizes. Set stock to zero to mark sold out. Offer text does not change price.
