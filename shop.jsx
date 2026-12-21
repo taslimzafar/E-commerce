@@ -33,7 +33,7 @@ return <>
 {!results.length&&<center>{err||'No matching pieces'} <button onClick={()=>go()}>Reset filters</button></center>}
 <div className="grid grid-cols-2 md:grid-cols-4 gap-5">{results.map(x=><motion.article initial={{y:14}} whileInView={{y:0}} key={x.id} className="relative"><button className="w-full text-left overflow-hidden" onClick={()=>view(x)}><img loading="lazy" className="w-full" src={x.image} alt=""/><strong>{x.name} {x.studio&&x.color}</strong><br/>{money(x.price)} · {x.model?'View in 3D':'Quick view'}<br/>{x.offer}</button><button aria-label={'Save '+x.name} className="save" onClick={()=>fav(x.id)}><Heart fill={wish.includes(x.id)?'currentColor':'none'}/></button></motion.article>)}</div></section>
 <section id="owner" className="owner" aria-labelledby="owner-name">
-<figure><img src="/kalamuddin.webp" loading="lazy" width="1122" height="1402" alt="Kalamuddin, owner of Shahid Collection"/></figure>
+<figure><img src="/kalamuddin.webp" loading="lazy" width="110" height="110" alt="Kalamuddin, owner of Shahid Collection"/></figure>
 <div><div className="label">MEET THE OWNER</div>
 <h2 id="owner-name">Kalamuddin</h2>
 <p>Kalamuddin owns Shahid Collection in Shikarganj, Chakia. From a child’s first festive kurta to a saree for a family wedding, the shop brings clothing for every generation under one roof.</p>
@@ -56,6 +56,7 @@ return <>
 {panel==='Edit product'&&<form onSubmit={e=>{e.preventDefault();send('save',p)}}>{Object.keys(p).filter(k=>!['id','studio','model','gallery'].includes(k)).map(k=><label key={k}>{k}{k==='category'?<select value={p[k]} onChange={e=>F({...p,category:+e.target.value})}>{cats.map((c,j)=><option value={j} key={j}>{c}</option>)}</select>:<input value={p[k]} onChange={e=>F({...p,[k]:['price','stock'].includes(k)?+e.target.value:e.target.value})}/>}</label>)}<Upload {...{p,F,E}}/><button className="cta">Save</button></form>}
 <p role="alert">{err}</p></dialog></>}
 createRoot(document.getElementById('root')).render(<Shop/>)
+
 
 
 
