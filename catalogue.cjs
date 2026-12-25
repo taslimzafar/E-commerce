@@ -1,6 +1,7 @@
 const fs = require('node:fs')
 const esbuild = require('esbuild')
 const data = require('./showroom.json')
+require('./validate.cjs')(data)
 const dest = 'dist'
 const url = 'https://shahidcollection.pages.dev/'
 const schema = {
@@ -17,6 +18,9 @@ const fonts = {
   title:'noto-serif-devanagari-devanagari-400-normal'
 }
 fs.mkdirSync(dest,{recursive:true})
+for (const file of fs.readdirSync(dest)) {
+ if (/^[\w-]+\.(js|glb|webp|jpe?g|png|avif)$/i.test(file)) fs.unlinkSync(dest+'/'+file)
+}
 for (const [key,file] of Object.entries(fonts)) {
   const pkg = key==='sans'?'@fontsource-variable/dm-sans':'@fontsource/'+file.split(/-latin-|-devanagari-400/)[0]
   fs.copyFileSync('node_modules/'+pkg+'/files/'+file+'.woff2',dest+'/'+key+'.woff2')

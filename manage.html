@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Shahid Collection · Owner editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{max-width:850px;margin:50px auto;background:#f9f3eb;color:#4f1928;padding:0 18px;font:17px/1.6 system-ui}
+h1,h2{font-family:Georgia;font-weight:400}
+fieldset{border:1px solid #dbc6b5;padding:24px;margin:30px 0;background:white;min-width:0}
+input,select,button{font:inherit;padding:9px;margin:6px 0;box-sizing:border-box;max-width:100%}
+input:not([type=checkbox]),select{width:100%;border:1px solid #bda499}
+button{cursor:pointer;background:#59172c;color:white;border:0;padding:10px 20px}
+label{display:block;margin-top:10px}
+#save{background:#164736}output{display:block;padding:12px 0;position:sticky;bottom:0;background:#f9f3eb}
+</style>
+<h1>Shahid Collection · Owner editor</h1>
+<p>Open the project folder containing showroom.json. Changes stay on this computer until you commit and push. Use approved photographs, accurate product details and reviews with permission.</p>
+<button id="start">Choose project folder</button>
+<form hidden>
+<h2>Seasonal edit</h2><div id="season"></div>
+<h2>Store photographs</h2><div id="photos"></div>
+<button type="button" id="addPhoto">Add photograph</button>
+<h2>Customer stories</h2><div id="quotes"></div>
+<button type="button" id="addQuote">Add review</button>
+<h2>Confirmed products</h2>
+<p>The first published product replaces the illustrative lookbook. Select the seasonal tag to include a design in the seasonal edit. The last seasonal product leads the banner.</p>
+<div id="products"></div>
+<button type="button" id="add">Add product</button>
+<button id="save">Save showroom.json</button>
+</form><output role="status"></output>
+<script>
+const $=s=>document.querySelector(s)
+const statusText=msg=>$('output').textContent=msg
+let file,assets,data,initial
+function el(parent,type,text){
+ const node=document.createElement(type)
+ if(text)node.textContent=text
+ parent.append(node)
+ return node
+}
+function input(parent,label,obj,key){
+ const i=el(el(parent,'label',label),'input')
+ i.value=obj[key]||''
+ i.required=true
+ i.oninput=()=>obj[key]=i.value.trim()
+ return i
+}
+function pair(parent,label,obj,key){
+ obj[key]??=['','']
+ input(parent,label+' · English',obj[key],0)
+ input(parent,label+' · हिन्दी',obj[key],1)
+}
+async function write(handle,content){
+ const stream=await handle.createWritable()
+ await stream.write(content)
+ await stream.close()
+}
+function upload(parent,obj,key,multiple=false,model=false){
+ const line=el(parent,'label',model?'Attach matching GLB':'Choose photos in display order')
+ const i=el(line,'input')
+ i.type='file';i.multiple=multiple;i.accept=model?'.glb':'.jpg,.jpeg,.webp,.png,.avif'
+ const list=el(line,'small',String(obj[key]||''))
+ i.onchange=async()=>{
+ if(!i.files.length)return
+ $('#save').disabled=true
+ try{
+ const paths=[]
+ for(const f of i.files){
+ if(!(model?/\.glb$/i:/\.(jpe?g|avif|png|webp)$/i).test(f.name)||f.size>12000000)throw Error('Check format and 12 MB limit')
+ const name='store-'+crypto.randomUUID()+'.'+f.name.split('.').pop().toLowerCase()
+ await write(await assets.getFileHandle(name,{create:true}),f)
+ paths.push('/'+name)
+ }
+ obj[key]=multiple?paths:paths[0]
+ list.textContent=paths.join(', ')
+ statusText('Files copied into public. Save your changes below.')
+ }catch(e){statusText(e.message)}finally{$('#save').disabled=false}
+ }
+}
+function card(id,array,x){
+ const panel=el($(id),'fieldset')
+ const del=el(panel,'button','Remove')
+ del.type='button';del.onclick=()=>{array.splice(array.indexOf(x),1);panel.remove()}
+ return panel
+}
+function product(p){
+ const panel=card('#products',data.products,p)
+ input(panel,'Unique ID in lowercase letters, numbers or hyphens',p,'id').pattern='[a-z0-9\\-]+'
+ const c=el(panel,'select')
+ for(const option of ['sarees','suits','fabrics','ready'])el(c,'option',option)
+ c.value=p.category;c.onchange=()=>p.category=c.value
+ for(const key of ['name','fabric','design','color','occasion'])pair(panel,key,p,key)
+ for(const tag of ['season','wedding','new']){
+ const i=el(el(panel,'label',tag+' '),'input')
+ i.type='checkbox';i.checked=p.tags.includes(tag)
+ i.onchange=()=>p.tags=i.checked?[...p.tags,tag]:p.tags.filter(x=>x!==tag)
+ }
+ upload(panel,p,'images',true)
+ upload(panel,p,'model',false,true)
+ const clear=el(panel,'button','Detach model')
+ clear.type='button';clear.onclick=()=>{delete p.model;panel.querySelectorAll('small')[1].textContent=''}
+}
+function quote(q){const panel=card('#quotes',data.testimonials,q);input(panel,'Display name',q,'name');pair(panel,'Review',q,'quote')}
+function photo(p){upload(card('#photos',data.storePhotos,p),p,'src')}
+$('#start').onclick=async()=>{
+ try{
+ const dir=await showDirectoryPicker({mode:'readwrite'})
+ file=await dir.getFileHandle('showroom.json')
+ assets=await dir.getDirectoryHandle('public')
+ initial=await (await file.getFile()).text()
+ data=JSON.parse(initial)
+ pair($('#season'),'Season title',data,'season')
+ data.products.forEach(product);data.testimonials.forEach(quote);data.storePhotos.forEach(photo)
+ $('#start').hidden=true;$('form').hidden=false
+ }catch(e){statusText(e.message)}
+}
+$('#add').onclick=()=>{const p={category:'sarees',tags:[],images:[]};data.products.push(p);product(p)}
+$('#addPhoto').onclick=()=>{const x={};data.storePhotos.push(x);photo(x)}
+$('#addQuote').onclick=()=>{const x={};data.testimonials.push(x);quote(x)}
+$('form').onsubmit=async e=>{
+ e.preventDefault()
+ try{
+ if(await (await file.getFile()).text()!==initial)throw Error('File has changed. Reload the page before editing.')
+ if(data.products.some(p=>!p.images.length)||data.storePhotos.some(x=>!x.src))throw Error('Choose images first.')
+ if(new Set(['nila',...data.products.map(x=>x.id)]).size!==data.products.length+1)throw Error('Choose unique IDs. Nila is reserved.')
+ const next=JSON.stringify(data,null,2)+'\n'
+ await write(file,next);initial=next
+ statusText('Saved locally. Run npm start to check the result before pushing.')
+ }catch(e){statusText(e.message)}
+}
+</script></html>
