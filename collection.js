@@ -11,7 +11,7 @@ export const isDemo=!data.products.length
 export const items=isDemo?inspiration.map(p=>({...p,demo:true})):data.products
 export const matches=(p,id)=>id==='all'||p.category===id||p.tags.includes(id)
 export const filters=Object.keys(categories).filter(id=>items.some(p=>matches(p,id)))
-export const studio={id:'nila',category:'ready',demo:true,studio:true,model:'/nila.glb',
+export const studio={id:'nila',tags:[],category:'ready',demo:true,studio:true,model:'/nila.glb',
  name:['Nila · 3D Study','नीला · 3D नमूना'],fabric:['Simulated textile','डिजिटल कपड़ा'],design:['Gold floral motifs','सुनहरे फूलों की बूटियाँ'],
  occasion:['Festive','त्योहार'],color:['Peacock','मोरपंखी'],images:['/Peacock0.webp','/Peacock1.webp','/Peacock2.webp']}
 export const all=[...items,studio]

@@ -3,15 +3,19 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "node admin-test.cjs",
+    "test": "npm run build && node test.cjs",
     "start": "npm run build && node server.cjs",
-    "build": "tailwindcss -i style.css -o public/style.css --minify && esbuild shop.jsx --bundle --minify --format=esm --splitting --outdir=public"
+    "build": "node catalogue.cjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource/cormorant-garamond": "^6.0.0",
+    "@fontsource/noto-sans-devanagari": "^6.0.0",
+    "@fontsource/noto-serif-devanagari": "^6.0.0",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
     "@react-three/drei": "^10.7.9",
