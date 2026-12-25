@@ -35,7 +35,7 @@ class ModelGuard extends React.Component{
  render(){return this.state.failed?<p>{this.props.message}</p>:this.props.children}
 }
 export function Photos({imgs,alt,t,large,setLarge}){
- const [i,set]=useState(0),[zoom,Z]=useState(false),start=useRef(null),pic=useRef()
+ const [i,set]=useState(0),[zoom,Z]=useState(false),start=useRef(null),swipe=useRef(0),pic=useRef()
  function move(n){Z(false);set((n+imgs.length)%imgs.length)}
  function point(e){
  const r=pic.current.getBoundingClientRect()
@@ -49,8 +49,9 @@ export function Photos({imgs,alt,t,large,setLarge}){
  {imgs.length>1&&<div className="thumbs">{imgs.map((src,n)=><button key={src} aria-label={t('Image ','फ़ोटो ')+(n+1)} aria-pressed={n===i} onClick={()=>move(n)}><img src={src} alt=""/></button>)}</div>}
  <div className="screen">
  <button className={'picture '+(zoom?'zoom':'')} ref={pic} aria-label={zoom?t('Zoom out','छोटा करें'):t('Zoom in','बड़ा करें')}
- onPointerDown={e=>{start.current=e.clientX;point(e)}} onPointerMove={point}
- onClick={e=>{if(e.detail&&Math.abs(e.clientX-start.current)>45){move(i+(e.clientX<start.current?1:-1));return}Z(!zoom)}}>
+ onPointerDown={e=>{swipe.current=0;start.current=e.clientX;point(e)}} onPointerMove={point}
+ onTouchEnd={e=>{const dx=e.changedTouches[0].clientX-start.current;if(!zoom&&Math.abs(dx)>45){swipe.current=performance.now();move(i+(dx<0?1:-1))}}}
+ onClick={e=>{if(swipe.current&&performance.now()-swipe.current<350)return;if(e.detail&&Math.abs(e.clientX-start.current)>45){move(i+(e.clientX<start.current?1:-1));return}Z(!zoom)}}>
  <img key={imgs[i]} src={imgs[i]} alt={alt+' · '+(i+1)}/></button>
  {imgs.length>1&&<><button className="prev" aria-label={t('Previous image','पिछली फ़ोटो')} onClick={()=>move(i-1)}><ChevronLeft/></button>
  <button className="next" aria-label={t('Next image','अगली फ़ोटो')} onClick={()=>move(i+1)}><ChevronRight/></button></>}

@@ -6,7 +6,7 @@ import Preview,{Card,Modal,Photos} from './Gallery'
 import {data,items,studio,all,isDemo,filters,categories,matches,mapQuery,whatsapp,directions} from './collection'
 
 function Lotus(){return <svg viewBox="0 0 64 55" width="50" fill="none" stroke="currentColor" strokeWidth="1.55" aria-hidden="true"><path d="M32 46Q10 29 32 3Q54 29 32 46ZM32 46Q10 42 9 16Q19 18 23 25M32 46Q54 42 55 16Q45 18 41 25M32 46Q13 50 3 29L13 32M32 46Q51 50 61 29L51 32M32 46Q21 32 32 18Q43 32 32 46ZM20 51Q32 44 44 51"/><path fill="currentColor" d="M32 32l2 4-2 4-2-4zM16 13l1-3 2 3-1 2zm32 0-1-3-2 3 1 2z"/></svg>}
-function Logo(){return <a className="logo" href="#home"><Lotus/><span>Shahid<small>Collection</small></span></a>}
+function Logo({home}){return <a className="logo" href="#home" onClick={home}><Lotus/><span>Shahid<small>Collection</small></span></a>}
 function Chat(){return <svg width="30" height="30" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><path fillRule="evenodd" d="M16 2a13.7 13.7 0 1 1-6.6 25.7L2 30l2.1-7.4A13.7 13.7 0 0 1 16 2m0 2.4A11.3 11.3 0 0 0 6.6 22.2l-1.2 4.4 4.5-1.3a11.3 11.3 0 1 0 6.1-20.9"/><path d="M11.1 9c-.8 0-2.2 1.9-2.2 3.5 0 3.1 4.8 9.7 10.9 10 1.6.1 3.6-1.2 3.6-3.3 0-.5-3.4-2.2-3.9-2.1-.6.1-1.5 1.9-2.1 1.9-.7 0-4.2-2.5-4.7-4.2-.1-.5 1.5-1.6 1.3-2.2L12.6 9z"/></svg>}
 function Reveal({children,cls=''}){
  const reduced=useReducedMotion()
@@ -130,7 +130,7 @@ function App(){
  <a className="wa" aria-label="WhatsApp" href={whatsapp(t)} target="_blank" rel="noopener"><Chat/></a>
  {p&&<Preview key={p.id} {...{p,close,visit,...ctx}}/>}
  {panel&&<Modal close={close} label={label} type={panel}>
- {panel==='menu'?<div className="mobileNav"><Logo/>{links.map(([id,name])=><button key={id} onClick={()=>go(id)}>{name}<ArrowUpRight/></button>)}</div>:
+ {panel==='menu'?<div className="mobileNav"><Logo home={close}/>{links.map(([id,name])=><button key={id} onClick={()=>go(id)}>{name}<ArrowUpRight/></button>)}</div>:
  panel==='photos'?<Photos t={t} alt={t('Store','दुकान')} imgs={data.storePhotos.map(x=>x.src)} large={true} setLarge={close}/>:
  <div className="section"><h2>{panel==='search'?t('Search styles','शैलियाँ खोजें'):t('Saved styles','सहेजी गई शैलियाँ')}</h2>
  {panel==='search'&&<input autoFocus type="search" placeholder={t('Try saree, emerald or wedding','साड़ी, हरा या शादी खोजें')} value={query} onChange={e=>Q(e.target.value)}/>}
