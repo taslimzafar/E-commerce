@@ -1,32 +1,73 @@
-process.env.TEST_MODE='1'
-process.env.PORT='4182'
-process.env.ADMIN_PASSWORD=require('crypto').randomUUID()
-const server=require('./server.cjs'),assert=require('node:assert/strict')
-async function run(){
-let cookie=''
-const upload=body=>fetch('http://127.0.0.1:4182/upload',{method:'POST',headers:{cookie,'content-type':'model/gltf-binary','x-shop':'1'},body})
-const glb=require('fs').readFileSync('public/nila.glb')
-assert.equal((await upload(glb)).status,403)
-async function api(path,data={}){
-let r=await fetch('http://127.0.0.1:4182/api/'+path,{method:'POST',headers:{cookie,'content-type':'application/json','x-shop':'1'},body:JSON.stringify(data)})
-cookie=r.headers.get('set-cookie')?.split(';')[0]||cookie;return r.json()}
-await api('register',{email:'test@example.test',password:'sample-login'})
-let p=(await api('state')).products[0]
-assert((await api('save',p)).error)
-const order={items:[{...p,size:'S',qty:1}],address:'example'}
-assert.deepEqual(await api('order',order),{})
-assert.equal((await api('state')).products[0].stock,9)
-await api('login',{email:'admin',password:process.env.ADMIN_PASSWORD})
-assert.equal((await upload('invalid')).status,400)
-const {model}=await (await upload(glb)).json()
-assert.match(model,/^\/models\//)
-assert.deepEqual(await api('save',{...p,stock:0,offer:'Sample',model}),{})
-assert.equal((await api('state')).products[0].model,model)
-assert.equal((await fetch('http://127.0.0.1:4182'+model)).status,200)
-require('fs').unlinkSync('uploads/'+require('path').basename(model))
-assert.deepEqual(await api('track',{id:1,status:'Packed'}),{})
-assert.equal((await api('state')).orders[0].status,'Packed')
-await api('login',{email:'test@example.test',password:'sample-login'})
-assert((await api('order',order)).error)
-console.log('permissions, stock, order tracking passed')}
-run().finally(()=>server.close())
+const { chromium } = require('playwright')
+const assert = require('node:assert/strict')
+const validate = require('./validate.cjs')
+
+async function test() {
+  const b = await chromium.launch({ channel: 'chrome' })
+  try {
+    const p = await b.newPage()
+    p.setDefaultTimeout(4000)
+    const errors = []
+    p.on('pageerror', (e) => errors.push(e.message))
+    await p.goto(
+      require('node:url').pathToFileURL(__dirname + '/manage.html').href,
+    )
+    // The browser's native folder chooser needs a person. Keep fixture writes in memory.
+    await p.evaluate((data) => {
+      window.fixture = {
+        ...data,
+        products: [],
+        testimonials: [],
+        storePhotos: [],
+      }
+      window.showDirectoryPicker = async () => ({
+        getDirectoryHandle: async () => ({
+          getFileHandle: async () => ({
+            createWritable: async () => ({
+              write: async () => {},
+              close: async () => {},
+            }),
+          }),
+        }),
+        getFileHandle: async () => ({
+          getFile: async () => ({
+            text: async () => JSON.stringify(window.fixture),
+          }),
+          createWritable: async () => ({
+            write: async (s) => {
+              window.fixture = JSON.parse(s)
+            },
+            close: async () => {},
+          }),
+        }),
+      })
+    }, require('./showroom.json'))
+    await p.click('#start')
+    for (const id of ['add', 'addPhoto', 'addQuote']) await p.click('#' + id)
+    for (const el of await p.locator('input:not([type])').all())
+      if (!(await el.inputValue())) await el.fill('test')
+    await p.locator('input[type=checkbox]').first().check()
+    for (const el of await p.locator('input[accept*="webp"]').all())
+      await el.setInputFiles('public/gul.webp')
+    await p.click('#save')
+    await p.waitForFunction(() =>
+      document.querySelector('output').innerText.includes('Saved locally'),
+    )
+    const saved = await p.evaluate(() => window.fixture)
+    validate(saved)
+    assert.deepEqual(saved.products[0].tags, ['season'])
+    assert.equal(saved.storePhotos.length, 1)
+    assert.equal(saved.testimonials.length, 1)
+    assert.throws(() =>
+      validate({ ...saved, products: [...saved.products, ...saved.products] }),
+    )
+    assert.deepEqual(errors, [])
+    console.log('Editor fixture passed')
+  } finally {
+    await b.close()
+  }
+}
+test().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})

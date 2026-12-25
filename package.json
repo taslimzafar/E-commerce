@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "test": "npm run build && node test.cjs",
+    "test": "npm run build && node test.cjs && node admin-test.cjs",
     "manage": "node manage.cjs",
     "start": "npm run build && node server.cjs",
     "build": "node catalogue.cjs"
