@@ -66,7 +66,7 @@ function Dress({product,form,ready}){
  })
  return <primitive object={model} ref={group}/>
 }
-export default function Viewer({product,form}){
+export default function Viewer({product,form,t}){
  const orbit=useRef(),stage=useRef(),[spin,setSpin]=useState(false),[full,setFull]=useState(false),[loaded,setLoaded]=useState(false)
  useEffect(()=>{const change=()=>setFull(!!document.fullscreenElement);document.addEventListener('fullscreenchange',change);return()=>document.removeEventListener('fullscreenchange',change)},[])
  const frame=useRef()
@@ -79,13 +79,13 @@ export default function Viewer({product,form}){
  if(progress<1)frame.current=requestAnimationFrame(move)}
  frame.current=requestAnimationFrame(move)}
  return <div ref={stage} className={'stage '+(full?'expanded':'')}>
- <Canvas dpr={[1,1.6]} camera={{position:[0,.08,5.32],fov:36}} gl={{antialias:true,alpha:true}} fallback={<p>3D unavailable. Select Photos.</p>}>
+ <Canvas dpr={[1,1.6]} camera={{position:[0,.08,5.32],fov:36}} gl={{antialias:true,alpha:true}} fallback={<p>{t('3D unavailable. Select Photos.','3D उपलब्ध नहीं है। फ़ोटो चुनें।')}</p>}>
  <hemisphereLight intensity={1.45} groundColor="#96745f"/>
  <directionalLight position={[3,4,4]} intensity={2.25}/>
  <directionalLight position={[-3,2,-3]} intensity={2.8} color="#ffdfb7"/>
  <Suspense fallback={null}><Dress product={product} form={form} ready={()=>setLoaded(true)}/></Suspense>
  <AdaptiveDpr/><OrbitControls regress target={[0,-.095,0]} ref={orbit} makeDefault autoRotate={spin} autoRotateSpeed={1.7} enableDamping minDistance={1.05} maxDistance={7} minPolarAngle={.45} maxPolarAngle={2.65} onStart={()=>setSpin(false)}/>
  </Canvas>
- {!loaded&&<small>Preparing 3D…</small>}
- <div className="tools">{[[RotateCcw,'Reset',()=>{cancelAnimationFrame(frame.current);orbit.current?.reset();setSpin(false)}],[spin?Pause:Play,spin?'Pause rotation':'Rotate',()=>setSpin(!spin)],[Minus,'Zoom out',()=>zoom(1.22)],[Plus,'Zoom in',()=>zoom(.82)],[full?Minimize:Maximize,'Fullscreen',async()=>{if(document.fullscreenElement)return document.exitFullscreen();if(full)return setFull(false);try{await stage.current.requestFullscreen()}catch{setFull(true)}}]].map(([Icon,label,click])=><button key={label} type="button" aria-label={label} title={label} onClick={click}><Icon/></button>)}</div></div>
+ {!loaded&&<small>{t('Preparing 3D…','3D लोड हो रहा है…')}</small>}
+ <div className="tools">{[[RotateCcw,t('Reset','रीसेट'),()=>{cancelAnimationFrame(frame.current);orbit.current?.reset();setSpin(false)}],[spin?Pause:Play,spin?t('Pause rotation','रोकें'):t('Rotate','घुमाएँ'),()=>setSpin(!spin)],[Minus,t('Zoom out','छोटा करें'),()=>zoom(1.22)],[Plus,t('Zoom in','बड़ा करें'),()=>zoom(.82)],[full?Minimize:Maximize,t('Fullscreen','पूरी स्क्रीन'),async()=>{if(document.fullscreenElement)return document.exitFullscreen();if(full)return setFull(false);try{await stage.current.requestFullscreen()}catch{setFull(true)}}]].map(([Icon,label,click])=><button key={label} type="button" aria-label={label} title={label} onClick={click}><Icon/></button>)}</div></div>
 }
