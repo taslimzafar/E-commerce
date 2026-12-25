@@ -1,0 +1,127 @@
+[
+  {
+    "id": "rooh",
+    "name": [
+      "Rooh · Banarasi Saree",
+      "रूह · बनारसी साड़ी"
+    ],
+    "category": "sarees",
+    "fabric": [
+      "Silk brocade",
+      "रेशमी ब्रोकेड"
+    ],
+    "design": [
+      "Floral buti, broad zari-style border",
+      "फूलों की बूटी और चौड़ा ज़रीदार किनारा"
+    ],
+    "color": [
+      "Wine & antique gold",
+      "वाइन और सुनहरा"
+    ],
+    "occasion": [
+      "Wedding evening",
+      "विवाह समारोह"
+    ],
+    "tags": [
+      "wedding",
+      "season"
+    ],
+    "images": [
+      "/rooh.webp",
+      "/rooh-detail.webp"
+    ]
+  },
+  {
+    "id": "meher",
+    "name": [
+      "Meher · Salwar Suit",
+      "मेहर · सलवार सूट"
+    ],
+    "category": "suits",
+    "fabric": [
+      "Velvet & a sheer dupatta",
+      "मखमल और महीन दुपट्टा"
+    ],
+    "design": [
+      "Floral embroidery at the neckline and cuffs",
+      "गले और आस्तीन पर फूलों की कढ़ाई"
+    ],
+    "color": [
+      "Deep emerald",
+      "गहरा पन्ना हरा"
+    ],
+    "occasion": [
+      "Mehendi & festivities",
+      "मेहंदी और त्योहार"
+    ],
+    "tags": [
+      "wedding",
+      "season"
+    ],
+    "images": [
+      "/meher.webp",
+      "/meher-detail.webp"
+    ]
+  },
+  {
+    "id": "gul",
+    "name": [
+      "Gul · Dress Materials",
+      "गुल · ड्रेस मटीरियल"
+    ],
+    "category": "fabrics",
+    "fabric": [
+      "Unstitched silk-style fabric",
+      "रेशमी लुक वाला बिना सिला कपड़ा"
+    ],
+    "design": [
+      "Trailing vines and floral motifs",
+      "बेल और फूलों के बूटे"
+    ],
+    "color": [
+      "Ivory, teal & rose",
+      "क्रीम, मोरपंखी और गुलाबी"
+    ],
+    "occasion": [
+      "Festive tailoring",
+      "त्योहारों के लिए सिलाई"
+    ],
+    "tags": [],
+    "images": [
+      "/gul.webp",
+      "/gul-detail.webp"
+    ]
+  },
+  {
+    "id": "genda",
+    "name": [
+      "Genda · Anarkali",
+      "गेंदा · अनारकली"
+    ],
+    "category": "ready",
+    "fabric": [
+      "Cotton",
+      "सूती कपड़ा"
+    ],
+    "design": [
+      "White threadwork on a flared skirt",
+      "घेर पर सफ़ेद धागे की कढ़ाई"
+    ],
+    "color": [
+      "Marigold",
+      "गेंदे का पीला"
+    ],
+    "occasion": [
+      "Haldi & daytime gatherings",
+      "हल्दी और दिन के समारोह"
+    ],
+    "tags": [
+      "wedding",
+      "season"
+    ],
+    "images": [
+      "/genda.webp",
+      "/genda-detail.webp"
+    ]
+  }
+]
